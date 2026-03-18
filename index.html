@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire de Chats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 8px 15px;
+            width: auto;
+            font-size: 0.9em;
+            margin-top: 0;
+        }
+
+        .btn-delete:hover {
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-load {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-load:hover {
+            box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .chats-section {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .chats-section h2 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .chats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border-left: 5px solid #667eea;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .chat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-card h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .chat-info {
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .chat-info strong {
+            color: #333;
+        }
+
+        .chat-id {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f5576c;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00f2fe;
+        }
+
+        .message {
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐱 Gestionnaire de Chats</h1>
+            <p>Créez, consultez et gérez vos chats préférés</p>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="form-section">
+            <h2>➕ Ajouter un nouveau chat</h2>
+            <form id="chatForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="chatName">Nom du chat *</label>
+                        <input type="text" id="chatName" name="name" placeholder="ex: Minou" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="chatRace">Race *</label>
+                        <input type="text" id="chatRace" name="race" placeholder="ex: Persan" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="chatAge">Âge</label>
+                    <input type="number" id="chatAge" name="age" placeholder="ex: 5" min="0">
+                </div>
+                <button type="submit">Ajouter le chat</button>
+            </form>
+        </div>
+
+        <div class="chats-section">
+            <h2>📋 Liste des chats</h2>
+            <button class="btn-load" onclick="loadChats()">Rafraîchir la liste</button>
+            <div id="chatsList" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // Charger les chats au chargement de la page
+        document.addEventListener('DOMContentLoaded', loadChats);
+
+        // Gérer la soumission du formulaire
+        document.getElementById('chatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const chatData = {
+                name: document.getElementById('chatName').value,
+                race: document.getElementById('chatRace').value,
+                age: parseInt(document.getElementById('chatAge').value) || null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chats/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(chatData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de l\'ajout du chat');
+                }
+
+                showMessage('Chat ajouté avec succès! 🎉', 'success');
+                document.getElementById('chatForm').reset();
+                loadChats();
+            } catch (error) {
+                showMessage(`Erreur: ${error.message}`, 'error');
+            }
+        });
+
+        async function loadChats() {
+            const chatsList = document.getElementById('chatsList');
+            chatsList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Chargement en cours...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chats/`);
+                
+                if (!response.ok) {
+                    throw new Error('Erreur lors du chargement des chats');
+                }
+
+                const chats = await response.json();
+
+                if (chats.length === 0) {
+                    chatsList.innerHTML = '<div class="empty-state"><p>😸 Aucun chat pour le moment. Ajoutez-en un!</p></div>';
+                    return;
+                }
+
+                const chatsHTML = chats.map(chat => `
+                    <div class="chat-card">
+                        <h3>🐱 ${chat.name}</h3>
+                        <div class="chat-info">
+                            <strong>Race:</strong> ${chat.race}
+                        </div>
+                        ${chat.age !== null ? `<div class="chat-info"><strong>Âge:</strong> ${chat.age} ans</div>` : ''}
+                        <div class="chat-id">ID: ${chat.id}</div>
+                        <div class="card-actions">
+                            <button class="btn-delete" onclick="deleteChat(${chat.id})">Supprimer ❌</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                chatsList.innerHTML = `<div class="chats-grid">${chatsHTML}</div>`;
+            } catch (error) {
+                chatsList.innerHTML = `<div class="error-message">Erreur: ${error.message}</div>`;
+            }
+        }
+
+        async function deleteChat(chatId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce chat?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chats/${chatId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la suppression du chat');
+                }
+
+                showMessage('Chat supprimé avec succès! ✓', 'success');
+                loadChats();
+            } catch (error) {
+                showMessage(`Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message show ${type}-message`;
+            
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
